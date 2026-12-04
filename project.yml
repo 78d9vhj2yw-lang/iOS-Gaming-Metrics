@@ -1,0 +1,32 @@
+name: RedMagicMonitor
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  RedMagicMonitor:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    info:
+      path: Sources/App/Info.plist
+      properties:
+        CFBundleDisplayName: RM Monitor
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]   # necesario para PiP con contenido propio
+        NSLocalNetworkUsageDescription: Conecta con el companion de tu Mac en la red local para leer GPU y FPS.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.redmagicmonitor
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/FreqProbe/Bridging-Header.h
+        TARGETED_DEVICE_FAMILY: "1"
+      configs:
+        Debug:
+          # No activar APIs privadas por defecto: pueden fallar y no son aptas para distribución.
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG"
+        Release:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: ""
