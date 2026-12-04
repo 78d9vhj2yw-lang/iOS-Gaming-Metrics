@@ -261,25 +261,52 @@ struct DashboardView: View {
         }
     }
 
-    private func cpuCard(_ s: Snapshot) -> some View {
-        RMCard(title: "CPU CORE ACTIVITY", accent: RMStyle.amber) {
-            HStack(alignment: .bottom, spacing: 7) {
-                ForEach(Array(s.cpuLoadPerCore.enumerated()), id: \.offset) { i, v in
-                    VStack(spacing: 5) {
-                        Text(String(format: "%.0f", v)).font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(.white.opacity(0.8))
-                        GeometryReader { geo in
-                            VStack {
-                                Spacer()
-                                RoundedRectangle(cornerRadius: 4).fill(LinearGradient(colors: [RMStyle.gold, RMStyle.amber]), startPoint: .top, endPoint: .bottom)
-                                    .frame(height: max(3, geo.size.height * min(max(v / 100, 0), 1)))
-                            }
-                        }.frame(height: 56)
-                        Text("C\(i)").font(.system(size: 8, weight: .bold, design: .monospaced)).foregroundStyle(.secondary)
-                    }.frame(maxWidth: .infinity)
-                }
+   private func cpuCard(_ s: Snapshot) -> some View {
+    RMCard(title: "CPU CORE ACTIVITY", accent: RMStyle.amber) {
+        HStack(alignment: .bottom, spacing: 7) {
+            ForEach(s.cpuLoadPerCore.indices, id: \.self) { index in
+                cpuCoreBar(
+                    index: index,
+                    value: s.cpuLoadPerCore[index]
+                )
             }
         }
     }
+}
+
+private func cpuCoreBar(index: Int, value: Double) -> some View {
+    VStack(spacing: 5) {
+        Text(String(format: "%.0f", value))
+            .font(.system(size: 9, weight: .bold, design: .monospaced))
+            .foregroundStyle(.white.opacity(0.8))
+
+        GeometryReader { proxy in
+            VStack {
+                Spacer()
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(
+                        LinearGradient(
+                            colors: [RMStyle.gold, RMStyle.amber],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .frame(
+                        height: max(
+                            3,
+                            proxy.size.height * min(max(value / 100, 0), 1)
+                        )
+                    )
+            }
+        }
+        .frame(height: 56)
+
+        Text("C\(index)")
+            .font(.system(size: 8, weight: .bold, design: .monospaced))
+            .foregroundStyle(.secondary)
+    }
+    .frame(maxWidth: .infinity)
+}
 
     private func gpuDetailCard(_ s: Snapshot) -> some View {
         RMCard(title: "GPU TELEMETRY", accent: RMStyle.cyan) {
